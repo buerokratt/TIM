@@ -81,12 +81,9 @@ public class SecurityConfiguration {
                 .cors(Customizer.withDefaults())
                 .headers(header -> header.contentSecurityPolicy(csp -> csp.policyDirectives(contentSecurityPolicy)))
                 .authorizeHttpRequests(auth -> // auth.requestMatchers("/**").permitAll()
-                    auth.requestMatchers("/v2/api-docs",
-                            "/swagger-resources/configuration/ui",
-                            "/swagger-resources",
-                            "/swagger-resources/configuration/security",
+                    auth.requestMatchers("/v3/api-docs/**",
                             "/swagger-ui.html",
-                            "/webjars/**",
+                            "/swagger-ui/**",
                             HeartBeatController.URL)
                             .permitAll()
 
