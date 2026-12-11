@@ -16,13 +16,11 @@ import ee.eesti.authentication.repository.entity.JwtTokenInfo;
 import ee.eesti.authentication.repository.entity.SessionsEntity;
 import ee.eesti.authentication.service.JwtTokenInfoService;
 import ee.eesti.authentication.service.SessionsService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
-import io.swagger.annotations.SwaggerDefinition;
-import io.swagger.annotations.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
 import java.security.KeyStore;
 import java.security.cert.Certificate;
@@ -45,7 +43,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.DateUtils;
-import org.bouncycastle.util.encoders.Base64;
+import java.util.Base64;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -67,10 +65,7 @@ import rig.commons.aop.Timed;
 @RestController
 @RequestMapping("/jwt")
 @Slf4j
-@Api(value="jwt", tags = {"jwt"})
-@SwaggerDefinition(tags = {
-        @Tag(name = "jwt", description = "Operations pertaining to jwt in Tara Integration module")
-})
+@Tag(name = "jwt", description = "Operations pertaining to jwt in Tara Integration module")
 @Timed
 public class JwtController {
 
@@ -127,8 +122,8 @@ public class JwtController {
      *
      * @return public key
      */
-    @ApiOperation(value = "Obtain the jwt verification key", response = String.class)
-    @ApiResponse(code = 200, response = String.class, message = "Successfully retrieved list")
+    @Operation(summary = "Obtain the jwt verification key")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list")
     @GetMapping("/verification-key")
     public String getJwtVerificationKey() {
         return publicKey;
@@ -144,7 +139,7 @@ public class JwtController {
             Certificate certificate = jwtSignKeyStore.getCertificate(jwtSignatureConfig.getKeyAlias());
 
             return String.format("-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----",
-                    Base64.toBase64String(certificate.getPublicKey().getEncoded()));
+                    Base64.getEncoder().encodeToString(certificate.getPublicKey().getEncoded()));
         } catch (Exception e) {
             log.error("cannot load public key", e);
             throw new IllegalStateException(e);
@@ -156,13 +151,13 @@ public class JwtController {
      * @param jwtTokenToCheck JWT to verify
      * @return response with status 200 if verification successful and with status 400 if not
      */
-    @ApiOperation(value = "Verify the jwt token", response = ResponseEntity.class)
+    @Operation(summary = "Verify the jwt token")
     @ApiResponses(value = {
-            @ApiResponse(code = 200, response = ResponseEntity.class, message = "Verification successful"),
+            @ApiResponse(responseCode = "200", description = "Verification successful"),
     })
     @PostMapping("/verify")
     public ResponseEntity<?> verifyToken(
-            @ApiParam(name = "jwtTokenToCheck", value = "Jwt token to verify")
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Jwt token to verify")
             @RequestBody String jwtTokenToCheck
     ) {
         boolean valid = jwtUtils.isJwtTokenValid(jwtTokenToCheck, false);
@@ -177,10 +172,10 @@ public class JwtController {
      * @param request incoming request
      * @return if successful returns user's info as decoded from JWT aquired from  request cookie
      */
-    @ApiOperation(value = "decode the cookie into userInfo, does not check if the JWT is expired or not", response = ResponseEntity.class)
+    @Operation(summary = "decode the cookie into userInfo, does not check if the JWT is expired or not")
     @ApiResponses(value = {
-            @ApiResponse(code = 200, response = ResponseEntity.class, message = "decoding done successfully"),
-            @ApiResponse(code = 400, message = "decoding failed")
+            @ApiResponse(responseCode = "200", description = "decoding done successfully"),
+            @ApiResponse(responseCode = "400", description = "decoding failed")
     })
     @GetMapping("/userinfo")
     public ResponseEntity<?> decodeJwtFromCookie(HttpServletRequest request) {
@@ -221,10 +216,10 @@ public class JwtController {
         return cookie -> cookieName.equals(cookie.getName());
     }
 
-    @ApiOperation(value = "extend the JWT", response = ResponseEntity.class)
+    @Operation(summary = "extend the JWT")
     @ApiResponses(value = {
-            @ApiResponse(code = 200, response = ResponseEntity.class, message = "JWT extended successfully"),
-            @ApiResponse(code = 400, message = "extending the JWT failed")
+            @ApiResponse(responseCode = "200", description = "JWT extended successfully"),
+            @ApiResponse(responseCode = "400", description = "extending the JWT failed")
     })
     @PostMapping("/change-jwt-role")
     public ResponseEntity<?> changeJwtSessionRole(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -277,10 +272,10 @@ public class JwtController {
      * @param response current response
      * @return  returns 200 status response regardless if extending the cookie was successful or not
      */
-    @ApiOperation(value = "extend the JWT", response = ResponseEntity.class)
+    @Operation(summary = "extend the JWT")
     @ApiResponses(value = {
-            @ApiResponse(code = 200, response = ResponseEntity.class, message = "JWT extended successfully"),
-            @ApiResponse(code = 400, message = "extending the JWT failed")
+            @ApiResponse(responseCode = "200", description = "JWT extended successfully"),
+            @ApiResponse(responseCode = "400", description = "extending the JWT failed")
     })
     @GetMapping("/extend-jwt-session")
     public ResponseEntity<?> extendJwtSession(HttpServletRequest request, HttpServletResponse response) {
@@ -372,17 +367,17 @@ public class JwtController {
       return Optional.ofNullable(ChannelType.getByChannel(channel)).orElse(ChannelType.DEFAULT).getAmr();
     }
 
-    @ApiOperation(value = "Mark the session details as blacklisted", response = ResponseEntity.class)
+    @Operation(summary = "Mark the session details as blacklisted")
     @ApiResponses(value = {
-            @ApiResponse(code = 200, response = ResponseEntity.class, message = "always 200"),
+            @ApiResponse(responseCode = "200", description = "always 200"),
 
     })
     @PostMapping("/blacklist")
     @Transactional
     public ResponseEntity<?> performBlacklist(
-            @ApiParam(name = "jwt", value = "Jwt token id to blacklist")
+            @Parameter(name = "jwt", description = "Jwt token id to blacklist")
             @RequestParam(name = "jwt", required = false) String jwtTokenId,
-            @ApiParam(name = "sessionId", value = "Session id to blacklist")
+            @Parameter(name = "sessionId", description = "Session id to blacklist")
             @RequestParam(name = "sessionId", required = false) String sessionId,
             HttpServletRequest request,
             HttpServletResponse response
