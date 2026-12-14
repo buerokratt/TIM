@@ -23,29 +23,17 @@
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-starter-parent</artifactId>
-                <version>4.0.7</version>
+                <version>4.2.0</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-dependencies</artifactId>
-                <version>2025.1.2</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <!-- Remove when spring-security-jwt updates its dependant version-->
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcpkix-jdk15on</artifactId>
-                <version>1.70</version>
-                <scope>compile</scope>
-            </dependency>
-            <!-- Remove when spring-boot-dependencies updates its version-->
+            <!-- Deliberately pinned to the 4.x line: Boot 4.2 would pull Liquibase 5.x, which moved from
+                 Apache 2.0 to the Functional Source License. 4.33.0 is the last Apache-2.0 release line and
+                 works with Boot 4.2's Liquibase auto-configuration (verified against Postgres). -->
             <dependency>
                 <groupId>org.liquibase</groupId>
                 <artifactId>liquibase-core</artifactId>
-                <version>4.27.0</version>
+                <version>4.33.0</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -100,13 +88,6 @@
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
         </dependency>
-        <!-- JwtController imports org.bouncycastle.util.encoders directly; previously arrived
-             transitively via spring-security-oauth2-autoconfigure, which is removed above -->
-        <dependency>
-            <groupId>org.bouncycastle</groupId>
-            <artifactId>bcprov-jdk15on</artifactId>
-            <version>1.70</version>
-        </dependency>
         <!-- Boot 4 defaults to Jackson 3 (tools.jackson); UserInfo/JwtController/DateToTimestampConverter
              still use Jackson 2 (com.fasterxml.jackson) APIs -->
         <dependency>
@@ -121,27 +102,16 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.3.9</version>
         </dependency>
         <dependency>
-            <groupId>io.springfox</groupId>
-            <artifactId>springfox-swagger2</artifactId>
-            <version>3.0.0</version>
-        </dependency>
-        <dependency>
-            <groupId>io.springfox</groupId>
-            <artifactId>springfox-swagger-ui</artifactId>
-            <version>3.0.0</version>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>3.2.1</version>
         </dependency>
         <dependency>
             <groupId>ee.ria.commons</groupId>
             <artifactId>id-log</artifactId>
             <version>1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.javassist</groupId>
-            <artifactId>javassist</artifactId>
-            <version>3.29.0-GA</version>
         </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
@@ -180,7 +150,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version> <!-- Ensure using a recent version -->
+                <version>3.16.0</version> <!-- Ensure using a recent version -->
                 <configuration>
                     <source>17</source> <!-- Set your JDK version here -->
                     <target>17</target>
@@ -192,7 +162,7 @@
             </plugin>
             <plugin>
                 <artifactId>maven-war-plugin</artifactId>
-                <version>3.4.0</version>
+                <version>3.5.1</version>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
@@ -200,7 +170,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.4.1</version>
+                <version>3.7.0</version>
                 <executions>
                     <execution>
                         <id>enforce</id>
@@ -219,7 +189,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>4.0.7</version>
+                <version>4.2.0</version>
                 <configuration>
                     <mainClass>ee.eesti.authentication.Application</mainClass>
                 </configuration>
@@ -234,12 +204,12 @@
             <plugin>
                 <groupId>org.sonarsource.scanner.maven</groupId>
                 <artifactId>sonar-maven-plugin</artifactId>
-                <version>3.7.0.1746</version>
+                <version>5.9.0.7382</version>
             </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.12</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <goals>
@@ -258,7 +228,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.6.1</version>
                 <configuration>
                     <useSystemClassLoader>false</useSystemClassLoader>
                 </configuration>

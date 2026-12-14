@@ -18,7 +18,6 @@ import ee.eesti.authentication.repository.SessionsRepository;
 import ee.eesti.authentication.repository.entity.SessionsEntity;
 import ee.eesti.authentication.service.JwtTokenInfoService;
 import org.apache.commons.lang3.time.DateUtils;
-import org.bouncycastle.util.encoders.Base64;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,7 +99,7 @@ class JwtControllerTest extends AbstractSpringBasedTest {
                     keyString = keyString.replace("-----BEGIN PUBLIC KEY-----\n", "");
                     keyString = keyString.replace("-----END PUBLIC KEY-----", "");
 
-                    X509EncodedKeySpec pubKeySpec = new X509EncodedKeySpec(Base64.decode(keyString));
+                    X509EncodedKeySpec pubKeySpec = new X509EncodedKeySpec(Base64.getMimeDecoder().decode(keyString));
                     KeyFactory keyFactory = KeyFactory.getInstance("RSA");
                     PublicKey obtainedThroughWeb = keyFactory.generatePublic(pubKeySpec);
                     assertThat(obtainedThroughWeb, is(Key));

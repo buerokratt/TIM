@@ -9,7 +9,9 @@ import ee.eesti.authentication.repository.CustomJwtTokenInfoRepository;
 import ee.eesti.authentication.repository.entity.CustomJwtTokenInfo;
 import ee.eesti.authentication.service.JwtTokenInfoService;
 import ee.eesti.authentication.service.WhiteListService;
-import io.swagger.annotations.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -33,10 +35,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/jwt")
 @Slf4j
-@Api(value = "jwt", tags = {"customjwt"})
-@SwaggerDefinition(tags = {
-        @Tag(name = "customjwt", description = "Operations pertaining to custom jwt token")
-})
+@Tag(name = "customjwt", description = "Operations pertaining to custom jwt token")
 @Timed
 public class CustomJwtController {
 
@@ -73,8 +72,8 @@ public class CustomJwtController {
      * @param response current response
      * @return contains custom jwtToken as string if successful, empty 200 response otherwise
      */
-    @ApiOperation(value = "Create custom valid JWT token based on input params", response = String.class)
-    @ApiResponse(code = 200, response = String.class, message = "Token created successfully")
+    @Operation(summary = "Create custom valid JWT token based on input params")
+    @ApiResponse(responseCode = "200", description = "Token created successfully")
     @PostMapping("/custom-jwt-generate")
     public ResponseEntity<?> createCustomJwtToken(@RequestBody @Valid CustomJwtTokenRequest request, HttpServletResponse response) {
 
@@ -145,8 +144,8 @@ public class CustomJwtController {
      * @param httpServletRequest incoming request
      * @return response with status 200 if JWT was found and verified or status 400 if not
      */
-    @ApiOperation(value = "Verify custom valid JWT token ", response = String.class)
-    @ApiResponse(code = 200, response = String.class, message = "Token verified")
+    @Operation(summary = "Verify custom valid JWT token ")
+    @ApiResponse(responseCode = "200", description = "Token verified")
     @PostMapping("/custom-jwt-verify")
     public ResponseEntity<?> verifyCustomJwtToken(@RequestBody String cookieName, HttpServletRequest httpServletRequest) {
         log.debug("verify custom jwt token called for cookieName: {}", cookieName);
@@ -174,8 +173,8 @@ public class CustomJwtController {
      * @param httpServletRequest incoming request
      * @return response status 200 regardless if blacklisting succeeded or not
      */
-    @ApiOperation(value = "Blacklist custom valid JWT token ", response = String.class)
-    @ApiResponse(code = 200, response = String.class, message = "Token blacklisted")
+    @Operation(summary = "Blacklist custom valid JWT token ")
+    @ApiResponse(responseCode = "200", description = "Token blacklisted")
     @PostMapping("/custom-jwt-blacklist")
     public ResponseEntity<?> blacklistCustomJwtToken(@RequestBody String cookieName, HttpServletRequest httpServletRequest) {
 
@@ -211,8 +210,8 @@ public class CustomJwtController {
      * @return contains new token with extended expiration if valid token was found in input otherwise
      * an empty 200 response is returned
      */
-    @ApiOperation(value = "extend custom valid JWT token ", response = String.class)
-    @ApiResponse(code = 200, response = String.class, message = "Token extended")
+    @Operation(summary = "extend custom valid JWT token ")
+    @ApiResponse(responseCode = "200", description = "Token extended")
     @PostMapping("/custom-jwt-extend")
     public ResponseEntity<?> extendCustomJwtToken(@RequestBody String cookieName, HttpServletRequest httpServletRequest, HttpServletResponse response) {
 
@@ -270,8 +269,8 @@ public class CustomJwtController {
      * @return contains map with keys "JWTCreated" and "JWTExpirationTimestamp" if successful,
      * empty 200 status response otherwise
      */
-    @ApiOperation(value = "custom userinfo implementation", response = String.class)
-    @ApiResponse(code = 200, response = String.class, message = "Token extended")
+    @Operation(summary = "custom userinfo implementation")
+    @ApiResponse(responseCode = "200", description = "Token extended")
     @PostMapping("/custom-jwt-userinfo")
     public ResponseEntity<?> customUserInfo(@RequestBody String cookieName, HttpServletRequest httpServletRequest) {
 

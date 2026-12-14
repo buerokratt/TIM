@@ -75,7 +75,7 @@ class SessionKeyControllerTest extends AbstractSpringBasedTest {
                 .andExpect(status().isOk());
 
         mvc.perform(post("/sessionkey/keysString")
-                        .content("whitelisted-key-2,not-whitelisted-key-2"))
+                        .content("{\"keys\":\"whitelisted-key-2,not-whitelisted-key-2\"}"))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[\"not-whitelisted-key-2\"]"));
     }

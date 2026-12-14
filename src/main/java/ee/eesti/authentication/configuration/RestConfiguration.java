@@ -50,11 +50,33 @@ public class RestConfiguration implements WebMvcConfigurer {
 
     @Override
     public void extendMessageConverters(List<HttpMessageConverter<?>> converters) {
-        // Drop Boot 4's default Jackson 3 JSON converter(s) and add a Jackson 2 one last, so
-        // plain-String/byte-array responses (e.g. JwtController's PEM key download) still get
-        // picked up by the earlier String/byte-array converters, and only actual POJOs - which
-        // nothing earlier in the list can write - fall through to JSON.
-        converters.removeIf(converter -> converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_JSON));
-        converters.add(new MappingJackson2HttpMessageConverter(objectMapper()));
+        // Replace Boot 4's default Jackson 3 JSON converters with a Jackson 2 one, placed where
+        // Spring's own JSON converter (the last JSON-capable one in the list) was. That keeps it:
+        //  - after the String/byte-array converters, so plain-String responses (e.g. JwtController's
+        //    PEM key download) are not JSON-quoted;
+        //  - before the other object-writing converters, e.g. the Jackson YAML converter Spring
+        //    registers when jackson-dataformat-yaml is on the classpath (springdoc brings it in) -
+        //    appending at the very end let that one win and serialize POJOs as application/yaml.
+        // (Spring Data's ProjectingJacksonHttpMessageConverter sits at index 0, which is why the
+        // *last* JSON converter is used as the anchor, not the first.)
+        int insertAt = -1;
+        int jsonConvertersBefore = 0;
+        for (int i = 0; i < converters.size(); i++) {
+            if (isJson(converters.get(i))) {
+                insertAt = i - jsonConvertersBefore;
+                jsonConvertersBefore++;
+            }
+        }
+        converters.removeIf(RestConfiguration::isJson);
+        MappingJackson2HttpMessageConverter jackson2 = new MappingJackson2HttpMessageConverter(objectMapper());
+        if (insertAt >= 0) {
+            converters.add(insertAt, jackson2);
+        } else {
+            converters.add(jackson2);
+        }
+    }
+
+    private static boolean isJson(HttpMessageConverter<?> converter) {
+        return converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_JSON);
     }
 }
